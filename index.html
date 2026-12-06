@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PAF-Inter — Portail d’Accès au Financement</title>
 <meta name="description" content="Simulez votre crédit, déposez votre demande de financement en ligne et suivez son avancement en temps réel.">
 <meta name="theme-color" content="#0a2a6e">
@@ -96,6 +96,80 @@ input[type=range],.slw,.mm{direction:ltr}
 @media(max-width:560px){.tiles{grid-template-columns:1fr 1fr}.trust .wrap{grid-template-columns:1fr}.hb .btn{padding:8px 10px;font-size:13px}.sim{padding:20px 16px}}
 @media print{.top,header,.trust,#offres,#procedure,.espace,#faq,footer,.promo,.no-print,#find,#go{display:none!important}.hero{background:#fff!important;border:0;padding:0}.card{box-shadow:none}#sres{display:block!important}}
 .paybox{margin-top:16px;border:1.5px solid var(--bd);border-radius:12px;padding:6px 16px;background:#fbfdff}.pstep{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid #e9eef6}.pstep:last-child{border-bottom:0}.pstep h4{color:var(--n);margin:0 0 6px;font-size:15.5px}.pstep>div{flex:1;min-width:0}.pstep .pn{flex:0 0 30px;height:30px;border-radius:50%;background:var(--w);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}.pstep .pn.ok{background:var(--g)}.pay-adr{white-space:pre-line;background:#fff;border:2px dashed var(--c);border-radius:8px;padding:12px;font-weight:600;word-break:break-word}
+
+/* ===== MODE APPLICATION (espace client) ===== */
+body.app{background:#eef2f8}
+body.app .top,body.app header,body.app footer{display:none!important}
+#portal{--r1:18px;--r2:12px;--sh:0 1px 2px rgba(10,42,110,.06),0 10px 28px rgba(10,42,110,.07);min-height:100vh}
+#portal .appbar{position:sticky;top:0;z-index:25;background:var(--n);padding-top:env(safe-area-inset-top)}
+#portal .appbar .in{max-width:1120px;margin:0 auto;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+#portal .chip.sm{margin:0;padding:4px 10px;border-radius:9px}#portal .chip.sm img{height:30px}
+#portal .appbar .btn.o{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.35);border-radius:10px}#portal .appbar .btn.o:hover{background:rgba(255,255,255,.12)}
+#portal .appgrid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;max-width:1120px;margin:0 auto;padding:26px 20px 48px}
+#portal .pnav{position:sticky;top:84px;align-self:start;display:flex;flex-direction:column;gap:4px;margin:0;background:#fff;border-radius:var(--r1);padding:10px;box-shadow:var(--sh)}
+#portal .pnav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;border:0;border-radius:var(--r2);background:transparent;color:#41506a;font:600 15px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer}
+#portal .pnav button svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#portal .pnav button:hover{background:#f1f5fb}
+#portal .pnav button[aria-selected=true]{background:var(--n);color:#fff}
+#portal .appmain{min-width:0}
+#portal #hello{display:flex;align-items:center;gap:14px;margin:2px 0 18px}
+#portal #hello small{display:block;color:var(--mu);font-size:13px}#portal #hello b{font-size:22px;font-weight:800;color:var(--n);letter-spacing:-.01em}
+#portal .av{width:48px;height:48px;background:var(--w);color:#241b00;font-size:20px;font-weight:800}
+#portal .ptitle{font-size:26px;font-weight:800;color:var(--n);letter-spacing:-.015em;margin:0 0 18px}#portal .ptitle:empty{display:none}
+#portal h3.sec{font-size:17px;margin:26px 0 12px}
+#portal .card,#portal .dcard,#portal .empty{background:#fff;border:0;border-radius:var(--r1);box-shadow:var(--sh)}
+#portal .card{padding:22px}
+#portal input,#portal select,#portal textarea{font-size:16px;padding:13px 14px;border:1.5px solid #cfd9ea;border-radius:var(--r2);background:#fff}
+#portal input:focus,#portal select:focus,#portal textarea:focus{outline:0;border-color:var(--c);box-shadow:0 0 0 4px rgba(20,72,184,.14)}
+#portal input[type=file]{padding:10px;font-size:14px}#portal input[type=checkbox]{width:20px;height:20px;padding:0}
+#portal label{font-size:13.5px;color:#33425c}
+#portal .btn{border-radius:var(--r2);padding:14px 22px}#portal .btn.s{padding:9px 14px}
+#portal .pt{background:#eef2f8;border-radius:var(--r2)}#portal .pt button{border-radius:9px}
+#portal .tag{padding:4px 12px}
+/* carte « prochaine étape » */
+#portal .next{display:flex;gap:16px;align-items:flex-start;background:linear-gradient(135deg,#0a2a6e 0%,#1650c4 100%);color:#fff;border-radius:22px;padding:24px;box-shadow:0 16px 36px rgba(10,42,110,.28)}
+#portal .next.pay{box-shadow:0 0 0 3px var(--w),0 16px 36px rgba(10,42,110,.28)}
+#portal .next .ni{flex:none;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center}
+#portal .ni svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#portal .next small{color:#cfe0ff;font-size:13px;font-weight:600}
+#portal .next h2{font-size:clamp(20px,2.6vw,25px);color:#fff;margin:2px 0 6px;letter-spacing:-.015em}#portal .next h2:before{display:none}
+#portal .next p{color:#e3ecff;margin:0 0 16px;max-width:56ch;font-size:15px}
+/* tuiles */
+#portal .stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+#portal .stats3>div{background:#fff;border-radius:var(--r1);padding:16px;box-shadow:var(--sh);min-width:0}
+#portal .stats3 small{display:block;color:var(--mu);font-size:12.5px}#portal .stats3 b{display:block;font-size:26px;font-weight:800;color:var(--n);margin:2px 0;letter-spacing:-.02em}#portal .stats3 b.cn{font-size:17px;padding-top:7px;overflow-wrap:anywhere}
+/* carte de demande */
+#portal .dcard{padding:22px;margin-bottom:18px}
+#portal .dh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+#portal .dh small{color:var(--mu);font-size:13px;display:block}#portal .dh h3{font-size:20px;margin:0;letter-spacing:-.01em}
+#portal .dh .amt{text-align:right}#portal .dh .amt b{display:block;font-size:24px;font-weight:800;color:var(--n);letter-spacing:-.02em}
+#portal .dmeta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 14px}#portal .dmeta small{color:var(--mu)}
+#portal .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+#portal .stats>div{background:#f3f6fb;border-radius:var(--r2);padding:11px 13px}#portal .stats small{display:block;color:var(--mu);font-size:12.5px}#portal .stats b{font-size:17px;color:var(--n)}
+#portal .bubble{background:#fff7e6;border-radius:14px 14px 14px 4px;padding:12px 15px;margin:16px 0 4px;border:1px solid #f3dfae}#portal .bubble small{color:#8a5a00;font-weight:700}#portal .bubble p{margin:3px 0 0;color:var(--tx)}
+/* frise */
+#portal .tl{margin:18px 0 6px}
+#portal .tl li{padding:0 0 18px 40px}
+#portal .tl li:before{width:26px;height:26px;top:0;border-width:2px;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff}
+#portal .tl li:after{left:12px;top:28px;bottom:-2px;width:2px}
+#portal .tl .done:before{content:"✓"}#portal .tl .ko:before{content:"✕"}#portal .tl .cur:before{content:"";background:#fff;border-color:var(--w);box-shadow:0 0 0 5px rgba(245,168,0,.2)}
+#portal .tl li b{font-size:14.5px}#portal .tl small{display:block;font-size:13px;line-height:1.45}
+/* paiement et reçu */
+#portal .paybox{background:#f8fafd;border:0;border-radius:var(--r1);padding:4px 18px;margin-top:10px}
+#portal .pay-adr{border:2px dashed #9db6e8;background:#fff}
+#portal .empty{text-align:center;padding:40px 24px}#portal .empty .ni{width:56px;height:56px;border-radius:50%;background:#e8effc;color:var(--c);display:grid;place-items:center;margin:0 auto 12px}#portal .empty p{color:var(--mu);margin:6px auto 18px;max-width:40ch}
+@media(max-width:900px){
+ #portal .appgrid{display:block;padding:16px 16px calc(92px + env(safe-area-inset-bottom))}
+ #portal .pnav{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:30;flex-direction:row;justify-content:space-around;gap:0;border-radius:18px 18px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(10,42,110,.14)}
+ #portal .pnav button{flex:1;flex-direction:column;gap:3px;padding:8px 2px;font-size:11.5px;text-align:center;line-height:1.15;border-radius:12px}
+ #portal .pnav button[aria-selected=true]{background:#e8effc;color:var(--n)}
+ #portal .appbar .in{padding:0 16px}
+ #portal .ptitle{font-size:23px}
+ #portal .next{padding:20px;flex-direction:column;gap:12px}
+ #portal .stats3{grid-template-columns:1fr 1fr}#portal .stats3>div:last-child{grid-column:1/-1}
+ #portal .dcard,#portal .card{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
 <div id="cfg">Plateforme non connectée : renseignez la clé publique Supabase dans CONFIG.</div>
 <noscript><div style="padding:20px;text-align:center">Cette plateforme nécessite JavaScript.</div></noscript>
@@ -145,7 +219,12 @@ input[type=range],.slw,.mm{direction:ltr}
 <div class="ct" id="ct"></div></div></section>
 </main>
 
-<main id="portal" class="hide"><section style="padding-top:34px"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 id="hello" style="margin:0"></h2><button class="btn o s hide" id="hOut">Déconnexion</button></div><div class="pnav" id="pnav"></div><div id="pbody"></div></div></section></main>
+<main id="portal" class="hide">
+<div class="appbar"><div class="in"><span class="chip sm"><img class="lg" alt="PAF-Inter"></span><button class="btn o s hide" id="hOut">Déconnexion</button></div></div>
+<div class="appgrid">
+ <div class="pnav" id="pnav" role="tablist" aria-label="Navigation de l’espace client"></div>
+ <div class="appmain"><div id="hello"></div><h1 class="ptitle" id="ptitle"></h1><div id="pbody"></div></div>
+</div></main>
 
 <dialog id="dlg"><form id="af" novalidate><img class="lg" alt="PAF-Inter" style="height:52px;display:block;margin:0 auto 14px">
 <div class="pt" id="ptabs"><button type="button" data-m="in" aria-selected="true">Connexion</button><button type="button" data-m="up" aria-selected="false">Créer mon espace</button></div>
@@ -201,6 +280,11 @@ const E0=n=>Math.round(n).toLocaleString(LOC())+' €';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=(el,t,ok)=>$(el).innerHTML=`<div class="msg ${ok?'ok':'ko'}" role="status">${t}</div>`;
 const db=CONFIG.supabaseKey?supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseKey):null;if(!db)$('cfg').style.display='block';
+const NOTIFY_URL="https://myptvi.duckdns.org/paf-notify/send";
+async function notifier(event,demandeId){
+ const {data}=await db.auth.getSession();const t=data.session?.access_token;if(!t)throw new Error('Session expirée : reconnectez-vous');
+ let r;try{r=await fetch(NOTIFY_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({event,demande_id:demandeId}),signal:AbortSignal.timeout(45000)})}catch(e){throw new Error('Serveur de notifications injoignable')}
+ const j=await r.json().catch(()=>({}));if(!r.ok||j.ok===false)throw new Error(j.error||('Erreur '+r.status));return j}
 const S={user:null,p:{},d:[],admin:false,tab:'home',cur:'credit',pre:null};
 const taeg=n=>(CONFIG.taeg.find(t=>n<=t[0])||CONFIG.taeg.at(-1))[1];
 const mrate=n=>Math.pow(1+taeg(n)/100,1/12)-1;
@@ -278,7 +362,7 @@ $('goEsp').onclick=()=>$('hEsp').click();
 $('hOut').onclick=async()=>{await db.auth.signOut();S.user=null;S.p={};S.d=[];location.hash='';route()};
 
 async function refreshSession(){if(!db)return;const {data}=await db.auth.getSession();S.user=data.session?.user||null;$('hOut').classList.toggle('hide',!S.user);$('hEsp').textContent=S.user?'Mon espace':'Espace client'}
-async function route(){await refreshSession();const h=location.hash;$('public').classList.toggle('hide',h=='#espace');$('portal').classList.toggle('hide',h!='#espace');
+async function route(){await refreshSession();const h=location.hash;$('public').classList.toggle('hide',h=='#espace');document.body.classList.toggle('app',h=='#espace');$('portal').classList.toggle('hide',h!='#espace');
  if(h=='#espace'){if(!S.user){location.hash='';return openAuth('in')}await loadPortal()}}
 addEventListener('hashchange',route);
 if(db)db.auth.onAuthStateChange(ev=>{if(ev=='PASSWORD_RECOVERY'){setTimeout(()=>{$('dlgpw').showModal()},0)}else if(ev=='SIGNED_OUT'||ev=='SIGNED_IN')setTimeout(refreshSession,0)});
@@ -314,12 +398,7 @@ function recapFinancier(d){
   const taux=Number(d.taux_annuel ?? (d.duree_mois?taeg(d.duree_mois):0));
   const frais=Number(d.frais_dossier_montant ?? (P*(CONFIG.fraisDossierPct/100)));
   const gar=Number(d.garantie_montant ?? (P*(CONFIG.garantiePct/100)));
-  return `<div class="info-box">
-    <b>Récapitulatif financier de la demande (${E0(P)}) :</b><br>
-    • <b>Taux d’intérêt annuel :</b> ${fr(taux)} % / an<br>
-    • <b>Frais de dossier (3 %) :</b> ${E(frais)}<br>
-    • <b>Garantie (10 %) :</b> ${E(gar)} — <i>sera reversée sur votre compte par l’administrateur après traitement</i>.
-  </div>`;
+  return `<div class="stats">${d.duree_mois?`<div><small>Taux annuel</small><b>${fr(taux)} %</b></div>`:''}<div><small>Frais de dossier (3 %)</small><b>${E(frais)}</b></div><div><small>Garantie (10 %)</small><b>${E(gar)}</b></div></div><p class="legal" style="margin-top:8px">La garantie est reversée sur votre compte par l’administrateur après traitement.</p>`;
 }
 
 function blocPaiementEtRecu(d){
@@ -350,19 +429,47 @@ function blocPaiementEtRecu(d){
   </div>`;
 }
 
-function renderPortal(){const T=[['home','Tableau de bord'],['dem','Mes demandes'],['new','Nouvelle demande'],['prof','Mon profil']],M=S.user.user_metadata||{},nom=S.p.nom||M.nom||'';
- $('hello').innerHTML=`<span class="av">${esc((nom.trim()[0]||'?').toUpperCase())}</span><span id="ht"></span>`;$('ht').textContent='Bonjour '+(nom.split(' ')[0]||'');
- $('pnav').innerHTML=T.map(t=>`<button data-t="${t[0]}" aria-selected="${t[0]==S.tab}">${t[1]}</button>`).join('');
+const ICO={
+ home:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',
+ dem:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
+ new:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+ prof:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+ up:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 20h14"/></svg>',
+ clock:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>'
+};
+function nextAction(){
+ const D=S.d;
+ if(!D.length)return{k:'new',ic:'new',t:'Déposez votre première demande',p:'Choisissez une offre, vérifiez vos mensualités et envoyez votre dossier en quelques minutes.',b:'Nouvelle demande',to:'new'};
+ const pay=D.find(x=>x.statut=='acceptee'&&x.paiement_agence&&!x.recu_path&&x.paiement_statut!='rembourse_garantie');
+ if(pay)return{k:'pay',todo:1,ic:'up',t:'Envoyez la photo de votre reçu',p:`Dossier ${pay.reference} accepté. Réglez à l’adresse de paiement de l’agence, puis envoyez la photo de votre reçu.`,b:'Envoyer mon reçu',to:'dem',go:'pay'};
+ const wait=D.find(x=>x.statut=='acceptee'&&!x.paiement_agence);
+ if(wait)return{k:'wait',ic:'clock',t:'Dossier accepté : l’adresse de paiement arrive',p:`L’administrateur prépare l’adresse de paiement du dossier ${wait.reference}. Vous la recevrez ici et par e-mail.`,b:'Voir mon dossier',to:'dem'};
+ const ver=D.find(x=>x.paiement_statut=='recu_envoye'||x.paiement_statut=='verifie');
+ if(ver)return{k:'ver',ic:'clock',t:'Votre reçu est en cours de vérification',p:`Dossier ${ver.reference} : votre IBAN sera crédité en moins de 24 h après validation du reçu.`,b:'Suivre mon dossier',to:'dem'};
+ const cr=D.find(x=>x.paiement_statut=='rembourse_garantie'||x.virement_effectue_at);
+ if(cr)return{k:'done',ic:'ok',t:'Votre crédit a été versé',p:`Dossier ${cr.reference} : le versement est effectué sur votre IBAN.`,b:'Voir mon dossier',to:'dem'};
+ const st=D.find(x=>x.statut=='recue'||x.statut=='en_etude');
+ if(st)return{k:'study',ic:'clock',t:'Votre dossier est à l’étude',p:`Dossier ${st.reference} : l’administrateur vérifie votre demande. Vous serez prévenu ici et par e-mail.`,b:'Suivre mon dossier',to:'dem'};
+ return{k:'new',ic:'new',t:'Prêt pour une nouvelle demande ?',p:'Votre dernière demande n’a pas été retenue. Vous pouvez en déposer une autre.',b:'Nouvelle demande',to:'new'};
+}
+const demCard=d=>`<article class="dcard"><div class="dh"><div><small>${esc(PROD[d.type]?.l||d.type)}</small><h3>${esc(d.reference)}</h3></div><div class="amt"><b>${E0(d.montant)}</b><small>${d.duree_mois?'sur '+d.duree_mois+' mois':''}</small></div></div><div class="dmeta"><span class="tag ${esc(d.statut)}">${ST[d.statut]}</span><small>Déposée le ${new Date(d.created_at).toLocaleDateString(LOC())}</small></div>${recapFinancier(d)}${d.note_admin?`<div class="bubble"><small>Message de l’agence</small><p>${esc(d.note_admin)}</p></div>`:''}${tl(d)}${blocPaiementEtRecu(d)}</article>`;
+function renderPortal(){const T=[['home','Accueil'],['dem','Mes demandes'],['new','Nouvelle demande'],['prof','Mon profil']],M=S.user.user_metadata||{},nom=S.p.nom||M.nom||'';
+ $('hello').innerHTML=`<span class="av">${esc((nom.trim()[0]||'?').toUpperCase())}</span><span><small>Mon espace</small><b id="ht"></b></span>`;$('ht').textContent='Bonjour '+(nom.split(' ')[0]||'');
+ $('hello').classList.toggle('hide',S.tab!='home');
+ $('ptitle').textContent={dem:'Mes demandes',new:'Nouvelle demande',prof:'Mon profil'}[S.tab]||'';
+ $('pnav').innerHTML=T.map(t=>`<button role="tab" data-t="${t[0]}" aria-selected="${t[0]==S.tab}">${ICO[t[0]]}<span>${t[1]}</span></button>`).join('');
  const B=$('pbody'),last=S.d[0],enc=S.d.filter(x=>x.statut=='recue'||x.statut=='en_etude').length,pct=kycPct();
- if(S.tab=='home'){const acc=S.d.find(x=>x.statut=='acceptee'),kc=S.p?.kyc||{},docsOk=DOCS.every(d=>kc.docs?.[d[0]]);
-  B.innerHTML=(S.d.find(x=>x.statut=='acceptee'&&x.paiement_agence&&!x.recu_path)?`<div class="alt"><b>L’agence vous a transmis son adresse de paiement.</b> Effectuez votre règlement puis envoyez la photo de votre reçu. <button class="btn s" data-t="dem" style="margin-top:8px">Envoyer mon reçu</button></div>`:'')+(acc&&(!docsOk||!kc.ib)?`<div class="alt"><b>Votre demande ${esc(acc.reference)} est acceptée.</b> Complétez votre IBAN et vos pièces justificatives dans votre profil afin de recevoir le versement en moins de 24 h après validation du reçu. <button class="btn s" data-t="prof" style="margin-top:8px">Compléter mon profil &amp; IBAN</button></div>`:'')+
-  `<div class="g3"><div class="card kpi"><small>Demandes en cours</small><span class="big">${enc}</span><small>${S.d.length} demande(s) au total</small></div><div class="card kpi"><small>Dossier personnel</small><span class="big">${pct} %</span><small>${pct<100?'<a href="#" data-t="prof">Compléter mon profil</a>':'Complet'}</small></div><div class="card kpi"><small>Numéro client</small><span class="big" style="font-size:20px">PAF-${esc(S.user.id.slice(0,8).toUpperCase())}</span><small>${esc(S.user.email)}</small></div></div>
-  <div class="card" style="margin-top:18px"><h3>${last?'Dernière demande : '+esc(last.reference):'Aucune demande pour le moment'}</h3>${last?`<p class="legal">${esc(PROD[last.type]?.l||last.type)} — ${E0(last.montant)} — <span class="tag ${esc(last.statut)}">${ST[last.statut]}</span></p>${recapFinancier(last)}${tl(last)}${last.note_admin?`<div class="alt">Message de l’agence : ${esc(last.note_admin)}</div>`:''}${blocPaiementEtRecu(last)}`:'<p class="lead" style="margin:8px 0 14px">Choisissez une offre pour déposer votre première demande.</p>'}<button class="btn" data-t="new" style="margin-top:8px">Nouvelle demande</button></div>`}
- if(S.tab=='dem')B.innerHTML=S.d.map(d=>`<div class="card dem"><div class="h"><h3>${esc(d.reference)} — ${esc(PROD[d.type]?.l||d.type)}</h3><span class="tag ${esc(d.statut)}">${ST[d.statut]}</span></div><p class="legal">${E0(d.montant)}${d.duree_mois?' sur '+d.duree_mois+' mois':''} · déposée le ${new Date(d.created_at).toLocaleDateString(LOC())}</p>${recapFinancier(d)}${tl(d)}${d.note_admin?`<div class="alt">Message de l’agence : ${esc(d.note_admin)}</div>`:''}${blocPaiementEtRecu(d)}</div>`).join('')||'<div class="card">Aucune demande.</div>';
+ if(S.tab=='home'){const acc=S.d.find(x=>x.statut=='acceptee'),kc=S.p?.kyc||{},docsOk=DOCS.every(d=>kc.docs?.[d[0]]),na=nextAction();
+  B.innerHTML=`<section class="next ${na.k}"><span class="ni">${ICO[na.ic]}</span><div class="nt"><small>${na.todo?'À faire maintenant':'Où en est votre dossier'}</small><h2>${na.t}</h2><p>${na.p}</p><button class="btn y" data-t="${na.to}" ${na.go?`data-go="${na.go}"`:''}>${na.b}</button></div></section>`+
+  (acc&&(!docsOk||!kc.ib)?`<div class="alt"><b>Complétez votre IBAN et vos pièces.</b> Ils sont nécessaires pour recevoir le versement en moins de 24 h après validation du reçu. <button class="btn s" data-t="prof" style="margin-top:8px">Compléter mon profil</button></div>`:'')+
+  `<div class="stats3"><div><small>Demandes en cours</small><b>${enc}</b><small>${S.d.length} au total</small></div><div><small>Dossier personnel</small><b>${pct} %</b><small>${pct<100?'<a href="#" data-t="prof">Compléter</a>':'Complet'}</small></div><div><small>Numéro client</small><b class="cn">PAF-${esc(S.user.id.slice(0,8).toUpperCase())}</b><small>${esc(S.user.email)}</small></div></div>`+
+  (last?`<h3 class="sec">Dernière demande</h3>${demCard(last)}`:'')}
+ if(S.tab=='dem')B.innerHTML=S.d.map(demCard).join('')||`<div class="empty"><span class="ni">${ICO.dem}</span><h3>Aucune demande pour le moment</h3><p>Vos demandes apparaîtront ici avec leur suivi étape par étape.</p><button class="btn" data-t="new">Déposer une demande</button></div>`;
  if(S.tab=='prof')return renderProf();
  if(S.tab=='new')renderNew()}
-$('pnav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t;S.pre=null;renderPortal()}});
-$('pbody').addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(c){const el=$(c.dataset.copy);if(el){try{navigator.clipboard.writeText(el.textContent);c.textContent='Adresse copiée ✓'}catch{}}return}const b=e.target.closest('[data-t]');if(b){e.preventDefault();S.tab=b.dataset.t;renderPortal()}});
+$('pnav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t;S.pre=null;renderPortal();scrollTo({top:0})}});
+$('pbody').addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(c){const el=$(c.dataset.copy);if(el){try{navigator.clipboard.writeText(el.textContent);c.textContent='Adresse copiée ✓'}catch{}}return}const b=e.target.closest('[data-t]');if(b){e.preventDefault();S.tab=b.dataset.t;S.pre=null;renderPortal();if(b.dataset.go=='pay'){const x=document.querySelector('.paybox');x?x.scrollIntoView({behavior:'smooth'}):scrollTo({top:0})}else scrollTo({top:0})}});
 
 /* Envoi de la photo du reçu de paiement par le client */
 $('pbody').addEventListener('submit',async e=>{
@@ -382,7 +489,7 @@ $('pbody').addEventListener('submit',async e=>{
   btn.disabled=false;
   if(error){msgBox.innerHTML=`<div class="msg ko">Erreur enregistrement : ${esc(error.message)}</div>`;return}
   if(!upd||!upd.length){msgBox.innerHTML='<div class="msg ko">Reçu non enregistré : droits insuffisants. Contactez l’agence.</div>';return}
-  try{await db.functions.invoke('notifier-demande',{body:{event:'recu_envoye',demande_id:id}})}catch{}
+  try{await notifier('recu_envoye',id)}catch{}
   await loadPortal();
   const box=document.querySelector(`.recu-form[data-id="${id}"] .recu-msg`);if(box)box.innerHTML='<div class="msg ok">Reçu envoyé. L’administrateur va le vérifier, puis créditer votre IBAN sous 24 h.</div>';
 });
@@ -425,7 +532,7 @@ $('pbody').addEventListener('submit',async e=>{if(e.target.id!='nf')return;e.pre
  const {data:ins,error}=await db.from('demandes').insert(row).select().single();
  b.disabled=false;
  if(error)return say('nmsg','Envoi impossible : '+esc(error.message),0);
- try{await db.functions.invoke('notifier-demande',{body:{event:'demande_creee',demande:ins||row}})}catch{}
+ try{if(ins&&ins.id)await notifier('demande_creee',ins.id)}catch{}
  ls.del('fa_offre');S.pre=null;S.tab='dem';await loadPortal();
  $('pbody').insertAdjacentHTML('afterbegin',`<div class="msg ok">Demande <b>${esc(row.reference)}</b> enregistrée (e-mail envoyé à vous et à l’administration). Frais de dossier (3 %) : <b>${E(frais)}</b> · Garantie (10 %, reversée sur votre compte par l’admin) : <b>${E(gar)}</b> · Taux annuel : <b>${fr(taux)} % / an</b>.</div>`)});
 
