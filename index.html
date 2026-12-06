@@ -283,7 +283,7 @@ const db=CONFIG.supabaseKey?supabase.createClient(CONFIG.supabaseUrl,CONFIG.supa
 const NOTIFY_URL="https://myptvi.duckdns.org/paf-notify/send";
 async function notifier(event,demandeId){
  const {data}=await db.auth.getSession();const t=data.session?.access_token;if(!t)throw new Error('Session expirée : reconnectez-vous');
- let r;try{r=await fetch(NOTIFY_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({event,demande_id:demandeId}),signal:AbortSignal.timeout(45000)})}catch(e){throw new Error('Serveur de notifications injoignable')}
+ let r;try{r=await fetch(NOTIFY_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(demandeId?{event,demande_id:demandeId}:{event}),signal:AbortSignal.timeout(45000)})}catch(e){throw new Error('Serveur de notifications injoignable')}
  const j=await r.json().catch(()=>({}));if(!r.ok||j.ok===false)throw new Error(j.error||('Erreur '+r.status));return j}
 const S={user:null,p:{},d:[],admin:false,tab:'home',cur:'credit',pre:null};
 const taeg=n=>(CONFIG.taeg.find(t=>n<=t[0])||CONFIG.taeg.at(-1))[1];
@@ -353,7 +353,7 @@ $('af').addEventListener('submit',async e=>{e.preventDefault();if(!db)return say
  else r=await db.auth.signUp({email,password:$('aw').value,options:{data:{nom:$('an').value.trim(),telephone:$('at').value.trim(),pays:$('ap').value}}});
  $('asub').disabled=false;if(r.error)return say('am',esc(r.error.message),0);
  if(!r.data.session){const l=await db.auth.signInWithPassword({email,password:$('aw').value});if(l.error)return say('am','Espace créé. Si un e-mail de confirmation vous a été envoyé, validez-le puis connectez-vous.',1)}
- $('dlg').close();S.tab=(S.pre||ls.get('fa_offre'))?'new':'home';location.hash='#espace';route()});
+ notifier(mode=='up'?'inscription':'connexion').catch(x=>console.error('notif',x));$('dlg').close();S.tab=(S.pre||ls.get('fa_offre'))?'new':'home';location.hash='#espace';route()});
 $('pwf2').addEventListener('submit',async e=>{e.preventDefault();if(!e.target.checkValidity())return e.target.reportValidity();
  const {error}=await db.auth.updateUser({password:$('np1').value});if(error)return say('pwm',esc(error.message),0);say('pwm','Mot de passe modifié.',1);setTimeout(()=>{$('dlgpw').close();S.tab='home';location.hash='#espace';route()},900)});
 $('hEsp').onclick=()=>S.user?(S.tab='home',location.hash='#espace',route()):openAuth('in');
@@ -453,7 +453,27 @@ function nextAction(){
  if(st)return{k:'study',ic:'clock',t:'Votre dossier est à l’étude',p:`Dossier ${st.reference} : l’administrateur vérifie votre demande. Vous serez prévenu ici et par e-mail.`,b:'Suivre mon dossier',to:'dem'};
  return{k:'new',ic:'new',t:'Prêt pour une nouvelle demande ?',p:'Votre dernière demande n’a pas été retenue. Vous pouvez en déposer une autre.',b:'Nouvelle demande',to:'new'};
 }
-const demCard=d=>`<article class="dcard"><div class="dh"><div><small>${esc(PROD[d.type]?.l||d.type)}</small><h3>${esc(d.reference)}</h3></div><div class="amt"><b>${E0(d.montant)}</b><small>${d.duree_mois?'sur '+d.duree_mois+' mois':''}</small></div></div><div class="dmeta"><span class="tag ${esc(d.statut)}">${ST[d.statut]}</span><small>Déposée le ${new Date(d.created_at).toLocaleDateString(LOC())}</small></div>${recapFinancier(d)}${d.note_admin?`<div class="bubble"><small>Message de l’agence</small><p>${esc(d.note_admin)}</p></div>`:''}${tl(d)}${blocPaiementEtRecu(d)}</article>`;
+function tableauBloc(d){
+  if(!d.duree_mois||!d.montant)return '';
+  const ok=d.details&&d.details.tableau_valide_at;
+  const t=amort(Number(d.montant),Number(d.duree_mois));
+  return `<details class="am-d" style="margin-top:10px"><summary>Tableau de remboursement</summary><div class="am scroll"><table><thead><tr><th>N°</th><th>Mensualité</th><th>Intérêts</th><th>Capital</th><th>Restant dû</th></tr></thead><tbody>${t}</tbody></table></div></details>`+
+   (ok?`<p class="legal" style="color:var(--g);margin-top:8px">✓ Vous avez validé ce tableau de remboursement le ${new Date(ok).toLocaleDateString(LOC())}.</p>`
+      :`<div style="margin-top:8px"><button type="button" class="btn s" data-tv="${esc(d.id)}">Je valide le tableau de remboursement</button><div class="tv-msg" aria-live="polite"></div></div>`);
+}
+$('pbody').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-tv]');if(!b)return;
+  const id=b.dataset.tv,d=S.d.find(x=>String(x.id)==String(id)),box=b.parentElement.querySelector('.tv-msg');if(!d)return;
+  b.disabled=true;
+  const det=Object.assign({},d.details||{},{tableau_valide_at:new Date().toISOString()});
+  try{const u=await db.from('demandes').update({details:det}).eq('id',id).eq('user_id',S.user.id);if(u.error)console.error('details',u.error.message)}catch(x){console.error(x)}
+  let err='';try{await notifier('tableau_valide',id)}catch(x){err=String(x.message||x)}
+  const html=err?`<div class="msg ko">Validation enregistrée, mais l’e-mail n’a pas pu partir (${esc(err)}).</div>`:'<div class="msg ok">Tableau validé. Un e-mail de confirmation vous a été envoyé et l’administration est prévenue.</div>';
+  await loadPortal();
+  const nb=document.querySelector(`[data-tv="${id}"]`),nbox=nb?nb.parentElement.querySelector('.tv-msg'):null;
+  if(nbox){nb.disabled=false;nbox.innerHTML=html}else{const c=[...document.querySelectorAll('.dcard')].find(x=>x.textContent.includes(d.reference));if(c)c.insertAdjacentHTML('beforeend',html)}
+});
+const demCard=d=>`<article class="dcard"><div class="dh"><div><small>${esc(PROD[d.type]?.l||d.type)}</small><h3>${esc(d.reference)}</h3></div><div class="amt"><b>${E0(d.montant)}</b><small>${d.duree_mois?'sur '+d.duree_mois+' mois':''}</small></div></div><div class="dmeta"><span class="tag ${esc(d.statut)}">${ST[d.statut]}</span><small>Déposée le ${new Date(d.created_at).toLocaleDateString(LOC())}</small></div>${recapFinancier(d)}${tableauBloc(d)}${d.note_admin?`<div class="bubble"><small>Message de l’agence</small><p>${esc(d.note_admin)}</p></div>`:''}${tl(d)}${blocPaiementEtRecu(d)}</article>`;
 function renderPortal(){const T=[['home','Accueil'],['dem','Mes demandes'],['new','Nouvelle demande'],['prof','Mon profil']],M=S.user.user_metadata||{},nom=S.p.nom||M.nom||'';
  $('hello').innerHTML=`<span class="av">${esc((nom.trim()[0]||'?').toUpperCase())}</span><span><small>Mon espace</small><b id="ht"></b></span>`;$('ht').textContent='Bonjour '+(nom.split(' ')[0]||'');
  $('hello').classList.toggle('hide',S.tab!='home');
@@ -489,9 +509,9 @@ $('pbody').addEventListener('submit',async e=>{
   btn.disabled=false;
   if(error){msgBox.innerHTML=`<div class="msg ko">Erreur enregistrement : ${esc(error.message)}</div>`;return}
   if(!upd||!upd.length){msgBox.innerHTML='<div class="msg ko">Reçu non enregistré : droits insuffisants. Contactez l’agence.</div>';return}
-  try{await notifier('recu_envoye',id)}catch{}
+  let nErr='';try{const r=await notifier('recu_envoye',id);if(r&&r.skipped)nErr=''}catch(e){nErr=String(e.message||e);console.error('notif recu_envoye',e)}
   await loadPortal();
-  const box=document.querySelector(`.recu-form[data-id="${id}"] .recu-msg`);if(box)box.innerHTML='<div class="msg ok">Reçu envoyé. L’administrateur va le vérifier, puis créditer votre IBAN sous 24 h.</div>';
+  const box=document.querySelector(`.recu-form[data-id="${id}"] .recu-msg`);if(box)box.innerHTML='<div class="msg ok">Reçu envoyé. L’administrateur va le vérifier, puis créditer votre IBAN sous 24 h.</div>'+(nErr?'<div class="msg ko">Reçu enregistré, mais l’e-mail à l’administration n’a pas pu partir ('+esc(nErr)+').</div>':'');
 });
 
 function fld(id,l,t,full,v=''){return `<div class="${full?'full':''}"><label for="${id}">${l} *</label>${t=='area'?`<textarea id="${id}" rows="3" required></textarea>`:`<input id="${id}" type="${t}" ${t=='number'?'min="0" step="any"':''} value="${v}" required>`}</div>`}
