@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>PAF-Inter — Espace agent</title>
 <style>
@@ -41,6 +41,37 @@ h3{color:var(--n);margin:18px 0 6px;font-size:16px}h2{color:var(--n)}
 .pager{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}
 @media(max-width:800px){.g2,.g2c{grid-template-columns:1fr}}
 .pbox{border:1.5px solid var(--bd);border-radius:12px;padding:14px 16px;margin:16px 0;background:#fbfdff}.adm-steps{display:flex;gap:6px;flex-wrap:wrap}.adm-steps span{padding:5px 11px;border-radius:99px;background:#e9eef4;color:var(--mu);font-size:12.5px;font-weight:700}.adm-steps .d{background:#d4f0e4;color:#0b5a44}.adm-steps .c{background:#fff0c7;color:#8a5a00}
+
+/* ===== STYLE APPLICATION (espace agent) ===== */
+:root{--sh:0 1px 2px rgba(10,42,110,.06),0 10px 28px rgba(10,42,110,.07)}
+body{background:#eef2f8}
+header{padding-top:env(safe-area-inset-top)}
+#app.wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:26px;max-width:1280px;align-items:start}
+#app>div:not(.tabs){grid-column:2;min-width:0}
+.tabs{grid-column:1;grid-row:1/span 6;position:sticky;top:84px;display:flex;flex-direction:column;gap:4px;background:#fff;border-radius:18px;padding:10px;box-shadow:var(--sh);margin:0}
+.tabs button{display:flex;align-items:center;gap:12px;text-align:left;border:0;background:transparent;border-radius:12px;padding:13px 14px;font:600 15px inherit;color:#41506a}
+.tabs button svg{flex:none;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button:hover{background:#f1f5fb}.tabs button[aria-selected=true]{background:var(--n);color:#fff}
+.card{border:0;border-radius:18px;box-shadow:var(--sh)}
+input,select,textarea{font-size:16px;padding:12px 13px;border-radius:12px;border-color:#cfd9ea}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--c);box-shadow:0 0 0 4px rgba(20,72,184,.14)}
+.btn{border-radius:12px}
+.kpi b{letter-spacing:-.02em}
+.warn{border-radius:14px}
+tbody tr{transition:background .12s}
+dialog{border-radius:20px;box-shadow:0 24px 60px rgba(5,20,60,.35)}
+.pbox{background:#f8fafd;border:0;border-radius:16px}
+@media(max-width:900px){
+ #app.wrap{display:block;padding:14px 14px calc(88px + env(safe-area-inset-bottom))}
+ .tabs{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:30;flex-direction:row;justify-content:space-around;gap:0;border-radius:18px 18px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(10,42,110,.14)}
+ .tabs button{flex:1;flex-direction:column;gap:3px;padding:8px 2px;font-size:11.5px;text-align:center;line-height:1.15;border-radius:12px}
+ .tabs button[aria-selected=true]{background:#e8effc;color:var(--n)}
+ dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:22px 22px 0 0;max-height:94vh;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+ header{min-height:56px}
+ .bar>*{flex:1 1 100%}.bar .btn{flex:1 1 45%}
+}
+@media(min-width:901px){.bar input[type=search]{flex:3 1 100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><div class="brand"><span class="chip"><img class="lg" alt="PAF-Inter"></span><small>Espace agent</small></div><div><span id="who" style="font-size:13px;color:#b9c8da;margin-right:10px"></span><button class="btn o s hide" id="out">Déconnexion</button></div></header>
 
@@ -78,6 +109,11 @@ SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
 const LOGO='data:image/svg+xml;charset=utf-8,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 64' width='300' height='64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#1b5ad6'/><stop offset='1' stop-color='#0a2a6e'/></linearGradient></defs><path d='M30 3L55 12.5V32C55 46 45 56 30 61C15 56 5 46 5 32V12.5Z' fill='url(#g)'/><path d='M5 20L30 10.5L55 20' fill='none' stroke='#f5a800' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/><path d='M18 34L27 43L43 25' fill='none' stroke='#fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/><text x='69' y='37' font-family='Arial,Helvetica,sans-serif' font-size='30' font-weight='800' fill='#0a2a6e' letter-spacing='-0.5'>PAF<tspan fill='#1448b8'>-Inter</tspan></text><text x='70' y='54' font-family='Arial,Helvetica,sans-serif' font-size='11.5' font-weight='600' fill='#5b6a80'>Portail d’Accès au Financement</text></svg>");
 document.querySelectorAll('.lg').forEach(i=>i.src=LOGO);{const f=document.createElement('link');f.rel='icon';f.href=LOGO;document.head.append(f)}
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const NOTIFY_URL="https://myptvi.duckdns.org/paf-notify/send";
+async function notifier(event,demandeId){
+ const {data}=await db.auth.getSession();const t=data.session?.access_token;if(!t)throw new Error('Session expirée : reconnectez-vous');
+ let r;try{r=await fetch(NOTIFY_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({event,demande_id:demandeId}),signal:AbortSignal.timeout(45000)})}catch(e){throw new Error('Serveur de notifications injoignable')}
+ const j=await r.json().catch(()=>({}));if(!r.ok||j.ok===false)throw new Error(j.error||('Erreur '+r.status));return j}
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ST={recue:'Reçue',en_etude:'En étude',acceptee:'Acceptée',refusee:'Refusée'};
@@ -89,6 +125,7 @@ const DT=d=>new Date(d).toLocaleDateString('fr-FR');
 const DTT=d=>new Date(d).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});
 const msg=(el,t,ok)=>$(el).innerHTML=`<div class="msg ${ok?'ok':'ko'}" role="status">${t}</div>`;
 let ALL=[],rt=null,idle=null,me=null,tab='dash',page=0;const PER=25;
+const TI={dash:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',dem:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',cli:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .6 3.5 2.2 3.5 5.2"/></svg>',jou:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',agt:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>'};
 const TABS=[['dash','Tableau de bord'],['dem','Demandes'],['cli','Clients'],['jou','Journal'],['agt','Agents']];
 
 function bump(){clearTimeout(idle);idle=setTimeout(async()=>{await db.auth.signOut();location.reload()},30*60*1000)}
@@ -120,7 +157,7 @@ async function load(){
 function render(){if(tab=='dash')rDash();if(tab=='dem')rDem();if(tab=='cli')rCli()}
 
 function setTab(t){tab=t;
- $('tabs').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-selected="${k==t}">${l}</button>`).join('');
+ $('tabs').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-selected="${k==t}">${TI[k]}<span>${l}</span></button>`).join('');scrollTo({top:0});
  TABS.forEach(([k])=>$('v_'+k).classList.toggle('hide',k!=t));
  if(t=='dash')rDash();if(t=='dem'){page=0;rDem()}if(t=='cli')rCli();if(t=='jou')loadJou();if(t=='agt')loadAgt()}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
@@ -231,10 +268,15 @@ async function save(d,o){
  document.querySelectorAll('#dgb .btn').forEach(b=>b.disabled=true);
  const {error}=await db.rpc('maj_statut_demande',{p_id:d.id,p_statut:s,p_note:n,p_note_interne:ni,p_paiement_agence:pai||null,p_paiement_statut:ps});
  if(error){document.querySelectorAll('#dgb .btn').forEach(b=>b.disabled=false);return msg(box,'Échec : '+esc(error.message)+' (le script supabase-paiement.sql a-t-il été exécuté ?)',0)}
- let mailKo='';
- try{const r=await db.functions.invoke('notifier-demande',{body:{event:'maj_dossier',demande_id:d.id,statut:s,paiement_statut:ps}});if(r.error)mailKo=r.error.message||'erreur'}catch(e){mailKo=String(e.message||e)}
+ let mailKo='',canaux='';
+ try{const r=await notifier('maj_dossier',d.id);
+  if(r.skipped)canaux=' (notification déjà envoyée il y a un instant)';
+  else{const c=r.client||{},w=c.whatsapp||{},m=c.email||{};
+   canaux=(w.skipped?'':' WhatsApp : '+(w.ok?'envoyé ✓':'échec ('+esc(w.error||'?')+')')+' ·')+' E-mail : '+(m.ok?'envoyé ✓':'échec ('+esc(m.error||'?')+')');
+   if(!w.ok&&!m.ok)mailKo=canaux}}
+ catch(e){mailKo=String(e.message||e)}
  await load();
- const m=(o.txt||'Enregistré.')+(mailKo?' ⚠ Mais l’e-mail n’a pas pu partir ('+esc(mailKo)+'). Le client voit tout de même l’information dans son application.':'');
+ const m=(o.txt||'Enregistré.').replace(/ \(application \+ e-mail\)| Le client est notifié\./,'').replace(/\.$/,'')+(mailKo?'. ⚠ Le client n’a reçu aucun message ('+esc(mailKo)+'), mais il voit l’information dans son application.':'.'+(canaux?' Notification :'+canaux:''));
  const dn=ALL.find(x=>x.id==d.id);
  if(o.box&&dn){openDossier(d.id);setTimeout(()=>msg(box,m,!mailKo),50)}else{msg(box,m,!mailKo);if(!mailKo)setTimeout(()=>$('dg').close(),900)}}
 
