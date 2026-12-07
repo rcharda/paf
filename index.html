@@ -176,7 +176,7 @@ body.app .top,body.app header,body.app footer{display:none!important}
 <div class="top">Attention ! Un crédit coûte de l’argent et doit être remboursé.</div>
 <header><div class="wrap"><a class="logo" href="#" aria-label="PAF-Inter, Portail d’Accès au Financement"><img class="lg" alt="PAF-Inter — Portail d’Accès au Financement"></a>
 <nav><a href="#simulateur">Simulation</a><a href="#offres">Nos offres</a><a href="#procedure">Procédure</a><a href="#faq">Aide et contact</a></nav>
-<div class="hb"><select id="langsel" aria-label="Langue / Language" class="btn o s" style="width:auto;padding:8px 6px"><option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option><option value="pt">PT</option><option value="ar">AR</option></select><button class="btn o s" id="hSuivi">Suivi de demande</button><button class="btn s" id="hEsp">Espace client</button></div></div></header>
+<div class="hb"><select id="langsel" aria-label="Langue / Language" class="btn o s" style="width:auto;max-width:130px;padding:8px 6px" translate="no"><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option><option value="ar">العربية</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="nl">Nederlands</option><option value="tr">Türkçe</option><option value="ru">Русский</option><option value="zh-CN">中文</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="hi">हिन्दी</option><option value="sw">Kiswahili</option><option value="ha">Hausa</option><option value="yo">Yorùbá</option><option value="ig">Igbo</option><option value="bm">Bamanankan</option><option value="ee">Eʋegbe</option><option value="ln">Lingála</option><option value="ro">Română</option><option value="pl">Polski</option><option value="el">Ελληνικά</option><option value="vi">Tiếng Việt</option><option value="id">Indonesia</option><option value="fa">فارسی</option><option value="ur">اردو</option><option value="bn">বাংলা</option><option value="uk">Українська</option><option value="sv">Svenska</option></select><button class="btn o s" id="hSuivi">Suivi de demande</button><button class="btn s" id="hEsp">Espace client</button></div></div></header>
 
 <main id="public">
 <div class="hero"><div class="wrap">
@@ -283,7 +283,7 @@ const db=CONFIG.supabaseKey?supabase.createClient(CONFIG.supabaseUrl,CONFIG.supa
 const NOTIFY_URL="https://myptvi.duckdns.org/paf-notify/send";
 async function notifier(event,demandeId){
  const {data}=await db.auth.getSession();const t=data.session?.access_token;if(!t)throw new Error('Session expirée : reconnectez-vous');
- let r;try{r=await fetch(NOTIFY_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(demandeId?{event,demande_id:demandeId}:{event}),signal:AbortSignal.timeout(45000)})}catch(e){throw new Error('Serveur de notifications injoignable')}
+ let r;try{r=await fetch(NOTIFY_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(Object.assign({event,lang},demandeId?{demande_id:demandeId}:{})),signal:AbortSignal.timeout(45000)})}catch(e){throw new Error('Serveur de notifications injoignable')}
  const j=await r.json().catch(()=>({}));if(!r.ok||j.ok===false)throw new Error(j.error||('Erreur '+r.status));return j}
 const S={user:null,p:{},d:[],admin:false,tab:'home',cur:'credit',pre:null};
 const taeg=n=>(CONFIG.taeg.find(t=>n<=t[0])||CONFIG.taeg.at(-1))[1];
@@ -337,7 +337,7 @@ function choisir(k,P,n,o){S.cur=k;S.pre=P?{P,n,o}:null;ls.set('fa_offre',JSON.st
 $('go').onclick=()=>choisir(S.cur,+$('sm').value,S.cur=='subvention'?null:+$('sd').value,tile!=null?TL[tile][0]:'');
 document.querySelectorAll('[data-offre]').forEach(b=>b.onclick=()=>choisir(b.dataset.offre));
 
-let mode='in';$('ap').innerHTML=CONFIG.pays.map(p=>`<option>${esc(p)}</option>`).join('');
+let mode='in';$('ap').innerHTML=CONFIG.pays.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('');
 function setMode(m){mode=m;document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-selected',b.dataset.m==m));
  $('upf').classList.toggle('hide',m!='up');$('ackw').classList.toggle('hide',m!='up');$('pwb').classList.toggle('hide',m=='reset');$('rst').classList.toggle('hide',m!='reset');$('forgot').classList.toggle('hide',m!='in');
  $('aw').required=m!='reset';$('asub').textContent={in:'Se connecter',up:'Créer mon espace',reset:'Envoyer le lien'}[m];$('aw').autocomplete=m=='in'?'current-password':'new-password';$('am').innerHTML=''}
@@ -388,7 +388,7 @@ const kycFields=()=>KF1.concat(unlocked()?KF2:[]);
 const kycPct=()=>{const k=S.p?.kyc||{},F=kycFields(),dc=k.docs||{},D=unlocked()?DOCS:[];return Math.round((F.filter(f=>k[f[0]]).length+D.filter(d=>dc[d[0]]).length)/(F.length+D.length)*100)};
 let rt=null;
 async function loadPortal(){const u=S.user;const [p,d]=await Promise.all([db.from('profiles').select('*').eq('id',u.id).maybeSingle(),db.from('demandes').select('*').eq('user_id',u.id).order('created_at',{ascending:false})]);
- S.p=p.data||{};S.d=d.data||[];
+ S.p=p.data||{};S.d=d.data||[];autoLang();
  if(!rt)rt=db.channel('client').on('postgres_changes',{event:'*',schema:'public',table:'demandes'},()=>location.hash=='#espace'&&S.tab!='prof'&&S.tab!='new'&&loadPortal()).subscribe();
  if(S.tab=='new'&&!S.pre){try{const o=JSON.parse(ls.get('fa_offre')||'null');if(o){S.cur=o.k;S.pre=o.P?{P:o.P,n:o.n,o:o.o}:null}}catch{}}
  renderPortal()}
@@ -407,7 +407,7 @@ function blocPaiementEtRecu(d){
   const hasAdr=Boolean(d.paiement_agence);
   const done=d.paiement_statut=='rembourse_garantie'||Boolean(d.virement_effectue_at);
   const adr=hasAdr
-    ? `<div class="pay-adr" id="adr_${esc(d.id)}">${esc(d.paiement_agence)}</div><button type="button" class="btn s o" data-copy="adr_${esc(d.id)}" style="margin-top:8px">Copier l’adresse de paiement</button>`
+    ? `<div class="pay-adr" translate="no" id="adr_${esc(d.id)}">${esc(d.paiement_agence)}</div><button type="button" class="btn s o" data-copy="adr_${esc(d.id)}" style="margin-top:8px">Copier l’adresse de paiement</button>`
     : `<p class="legal" style="margin:0">⏳ L’administrateur n’a pas encore transmis l’adresse de paiement. Vous la recevrez <b>ici et par e-mail</b> dès qu’elle sera attribuée.</p>`;
   const form=`
     <form class="recu-form" data-id="${esc(d.id)}">
@@ -515,10 +515,13 @@ $('pbody').addEventListener('submit',async e=>{
 });
 
 function fld(id,l,t,full,v=''){return `<div class="${full?'full':''}"><label for="${id}">${l} *</label>${t=='area'?`<textarea id="${id}" rows="3" required></textarea>`:`<input id="${id}" type="${t}" ${t=='number'?'min="0" step="any"':''} value="${v}" required>`}</div>`}
+const enCours=d=>d.statut=='recue'||d.statut=='en_etude'||(d.statut=='acceptee'&&d.paiement_statut!='rembourse_garantie');
 function renderNew(){const k=S.cur,p=PROD[k],pre=S.pre;
+ const bl=S.d.find(enCours);
+ if(bl){$('pbody').innerHTML=`<div class="card" style="max-width:640px"><h3>Vous avez déjà une demande en cours</h3><p class="legal">Votre demande <b translate="no">${esc(bl.reference)}</b> est toujours en cours de traitement. Vous pourrez en déposer une nouvelle dès qu’elle sera terminée (crédit effectué) ou refusée.</p><button type="button" class="btn" data-t="dem">Suivre ma demande</button></div>`;return}
  $('pbody').innerHTML=`<div class="two"><div class="card"><div class="pt">${Object.entries(PROD).map(([i,v])=>`<button type="button" data-k="${i}" aria-selected="${i==k}">${v.l}</button>`).join('')}</div>
  <form id="nf" novalidate><div class="grid"><div><label for="nm">${p.m} *</label><input id="nm" type="number" min="${p.min}" max="${p.max}" step="any" value="${pre?pre.P:p.v}" required></div>`+(p.nd?'':`<div><label for="nd">Durée (mois) *</label><input id="nd" type="number" min="${p.dmin}" max="${p.dmax}" value="${pre&&pre.n?pre.n:p.d}" required></div>`)+
- `<div><label for="npf">Situation professionnelle *</label><select id="npf">${PROFILS.map(x=>`<option>${x}</option>`).join('')}</select></div>`+p.x.map(x=>fld('x_'+x[0],x[1],x[2],x[3],x[0]=='objet'&&pre&&pre.o?esc(pre.o):'')).join('')+
+ `<div><label for="npf">Situation professionnelle *</label><select id="npf">${PROFILS.map(x=>`<option value="${esc(x)}">${x}</option>`).join('')}</select></div>`+p.x.map(x=>fld('x_'+x[0],x[1],x[2],x[3],x[0]=='objet'&&pre&&pre.o?esc(pre.o):'')).join('')+
  `<label class="ck full"><input type="checkbox" id="nc" required> J’atteste l’exactitude des informations fournies et j’accepte leur traitement pour l’étude de ma demande (frais de dossier 3 %, garantie 10 % reversée sur mon compte par l’admin, taux annuel affiché). *</label></div>
  <div class="res ${p.nd?'hide':''}" id="nr"></div>
  <div class="info-box" id="nfin"></div>
@@ -548,6 +551,8 @@ $('pbody').addEventListener('submit',async e=>{if(e.target.id!='nf')return;e.pre
    frais_dossier_montant:frais,garantie_montant:gar,paiement_statut:'en_attente',
    details:d,consentement_at:new Date().toISOString()
  };
+ {const {data:ex}=await db.from('demandes').select('reference,statut,paiement_statut').eq('user_id',S.user.id);const bl=(ex||[]).find(enCours);
+  if(bl)return say('nmsg',`Vous avez déjà une demande en cours (<b translate="no">${esc(bl.reference)}</b>). Vous pourrez en déposer une nouvelle dès qu’elle sera terminée ou refusée.`,0)}
  const b=e.target.querySelector('.btn:not(.o)');b.disabled=true;
  const {data:ins,error}=await db.from('demandes').insert(row).select().single();
  b.disabled=false;
@@ -563,7 +568,7 @@ function renderProf(){const M=S.user.user_metadata||{},dc=(S.p.kyc||{}).docs||{}
  const f=([id,l,t,o,w])=>`<div class="${w?'full':''}"><label for="k_${id}">${l}</label>${t=='sel'?`<select id="k_${id}"><option value="">— Choisir —</option>${o.map(x=>`<option ${x==k[id]?'selected':''}>${x}</option>`).join('')}</select>`:`<input id="k_${id}" type="${t}" value="${esc(k[id])}" ${t=='number'?'min="0" step="any"':''}>`}</div>`;
  $('pbody').innerHTML=`<div class="card" style="max-width:780px"><form id="pf"><div class="pg"><b id="pgt"></b><div class="pgt"><div id="pgb"></div></div></div><div class="grid"><div class="full"><label>E-mail</label><input value="${esc(S.user.email)}" readonly></div>
  <div><label for="pn">Nom et prénom *</label><input id="pn" value="${esc(S.p.nom||M.nom)}" required></div><div><label for="pt2">Téléphone *</label><input id="pt2" type="tel" value="${esc(S.p.telephone||M.telephone)}" required></div>
- <div class="full"><label for="pp">Pays de résidence *</label><select id="pp">${CONFIG.pays.map(p=>`<option ${p==(S.p.pays||M.pays)?'selected':''}>${esc(p)}</option>`).join('')}</select></div>${KF1.map(f).join('')}</div>
+ <div class="full"><label for="pp">Pays de résidence *</label><select id="pp">${CONFIG.pays.map(p=>`<option value="${esc(p)}" ${p==(S.p.pays||M.pays)?'selected':''}>${esc(p)}</option>`).join('')}</select></div>${KF1.map(f).join('')}</div>
  ${un?`<h3 style="margin:22px 0 4px">Pièces justificatives et IBAN (versement sous 24 h)</h3><p class="legal" style="margin:0 0 6px">Votre demande est acceptée : renseignez votre IBAN pour recevoir le crédit en moins de 24 h après validation du reçu ainsi que la restitution de la garantie.</p><div class="grid">${KF2.map(f).join('')}${DOCS.map(d=>`<div class="full dz"><label for="f_${d[0]}">${d[1]}</label><input type="file" id="f_${d[0]}" accept="image/*,.pdf">${dc[d[0]]?'<small>✓ Fichier déjà envoyé (en choisir un autre pour le remplacer)</small>':''}</div>`).join('')}</div>`
  :`<div class="alt" style="margin-top:18px">Votre IBAN et vos pièces justificatives sont activés dès l’acceptation de votre dossier pour le versement sous 24 h.</div>`}
  <button class="btn" style="margin-top:16px">Enregistrer mon dossier</button></form><div id="pm"></div></div>
@@ -586,7 +591,23 @@ setRange('credit');route();
 </script>
 <script>
 (function(){
-const I={en:0,es:1,pt:2,ar:3},LC={fr:'fr-FR',en:'en-GB',es:'es-ES',pt:'pt-PT',ar:'ar-u-nu-latn'};
+const I={en:0,es:1,pt:2,ar:3},LC={fr:'fr-FR',en:'en-GB',es:'es-ES',pt:'pt-PT',ar:'ar-u-nu-latn',de:'de-DE',it:'it-IT',nl:'nl-NL',tr:'tr-TR',ru:'ru-RU','zh-CN':'zh-CN',ja:'ja-JP',ko:'ko-KR',hi:'hi-IN-u-nu-latn',sw:'sw-KE',ha:'ha-NG',yo:'yo-NG',ig:'ig-NG',bm:'fr-FR',ee:'fr-FR',ln:'fr-FR',ro:'ro-RO',pl:'pl-PL',el:'el-GR',vi:'vi-VN',id:'id-ID',fa:'fa-IR-u-nu-latn',ur:'ur-PK-u-nu-latn',bn:'bn-BD-u-nu-latn',uk:'uk-UA',sv:'sv-SE'},RTL=['ar','fa','ur'];
+const PLG={fr:'france|belgique|luxembourg|suisse|monaco|canada|benin|togo|senegal|cote d\'ivoire|mali|burkina faso|niger|cameroun|gabon|congo|rd congo|guinee|tchad|madagascar|haiti|belgium|switzerland|ivory coast|cameroon',en:'royaume-uni|united kingdom|uk|irlande|ireland|etats-unis|united states|usa|nigeria|ghana|liberia|sierra leone|gambie|australie|australia',es:'espagne|spain|espana|mexique|mexico|colombie|argentine|perou|chili|venezuela|cuba',pt:'portugal|bresil|brazil|angola|mozambique|cap-vert|guinee-bissau',ar:'maroc|morocco|algerie|algeria|tunisie|tunisia|egypte|egypt|arabie saoudite|saudi arabia|emirats arabes unis|uae|liban|lebanon|jordanie|jordan|irak|iraq|libye|libya|qatar|koweit|kuwait|mauritanie',de:'allemagne|germany|deutschland|autriche|austria',it:'italie|italy|italia',nl:'pays-bas|netherlands|nederland',tr:'turquie|turkey',ru:'russie|russia','zh-CN':'chine|china',ja:'japon|japan',ko:'coree du sud|south korea|coree',hi:'inde|india',sw:'kenya|tanzanie|tanzania|ouganda|uganda',ro:'roumanie|romania',pl:'pologne|poland',el:'grece|greece',vi:'vietnam|viet nam',id:'indonesie|indonesia',fa:'iran',ur:'pakistan',bn:'bangladesh',uk:'ukraine',sv:'suede|sweden'},PLM={};
+for(const l in PLG)for(const q of PLG[l].split('|'))PLM[q]=l;
+const langPays=q=>PLM[String(q||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/’/g,"'").trim()]||null;
+function autoLang(){if(ls.get('fa_lang'))return;const c=(S.p&&S.p.pays)||((S.user&&S.user.user_metadata)||{}).pays,l=langPays(c);if(l&&l!=lang)setLang(l)}
+/* Traduction automatique : textes envoyés au serveur de notifications, résultats mis en cache dans le navigateur */
+const MTU=NOTIFY_URL.replace(/\/send$/,'/translate'),MT={},MQ=new Set(),MF=new Map();let mtT=null;
+function mtLoad(l){if(!MT[l]){try{MT[l]=JSON.parse(ls.get('fa_mt_'+l)||'{}')}catch{MT[l]={}}}return MT[l]}
+function mtSave(l){try{const o=MT[l],ks=Object.keys(o);if(ks.length>1500)ks.slice(0,ks.length-1500).forEach(k=>delete o[k]);ls.set('fa_mt_'+l,JSON.stringify(o))}catch{}}
+const okTxt=k=>k.length>1&&k.length<=800&&/\p{L}{2}/u.test(k)&&!k.includes('@')&&!(/^\S+$/.test(k)&&(/\d/.test(k)||k===k.toUpperCase()));
+function mtQueue(k){if(MQ.has(k)||(MF.get(k)||0)>Date.now())return;MQ.add(k);clearTimeout(mtT);mtT=setTimeout(mtFlush,80)}
+async function mtFlush(){const l=lang;if(l=='fr'||!MQ.size)return;const c=mtLoad(l),all=[...MQ].filter(k=>c[k]==null);MQ.clear();let got=0;
+ for(let i=0;i<all.length;){const b=[];let n=0;while(i<all.length&&b.length<40&&(!b.length||n+all[i].length<5000)){b.push(all[i]);n+=all[i].length;i++}
+  try{const r=await fetch(MTU,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang:l,texts:b}),signal:AbortSignal.timeout(30000)}),j=await r.json();
+   if(j.ok&&Array.isArray(j.t))b.forEach((k,x)=>{if(j.t[x]!=null){c[k]=j.t[x];got++}else MF.set(k,Date.now()+60000)});else b.forEach(k=>MF.set(k,Date.now()+60000))}
+  catch(e){console.warn('traduction',e.message);b.forEach(k=>MF.set(k,Date.now()+60000))}}
+ if(got){mtSave(l);if(l==lang)walk(document.body)}}
 const D={
 "Attention ! Un crédit coûte de l’argent et doit être remboursé.":["Warning! A loan costs money and must be repaid.","¡Atención! Un crédito cuesta dinero y debe reembolsarse.","Atenção! Um crédito custa dinheiro e tem de ser reembolsado.","تنبيه! القرض له كلفة ويجب سداده."],
 "Simulation":["Simulation","Simulación","Simulação","المحاكاة"],
@@ -598,21 +619,25 @@ const D={
 "Mon espace":["My area","Mi área","A minha área","فضائي"]
 };
 const TZ=[[/^Africa\/(Lagos|Accra|Nairobi|Kampala|Johannesburg)|^Europe\/London/,'en'],[/^America\/(Sao_Paulo|Bahia|Fortaleza)|^Europe\/Lisbon|^Africa\/(Luanda|Maputo)/,'pt'],[/^Europe\/Madrid|^America\/(Mexico_City|Bogota|Lima|Santiago|Buenos_Aires)/,'es'],[/^Africa\/(Casablanca|Algiers|Tunis|Cairo)|^Asia\/(Riyadh|Dubai|Beirut|Amman)/,'ar']];
-let lang='fr';const R=new WeakMap(),SKIP=/^(SCRIPT|STYLE)$/;
-function pick(){const v=ls.get('fa_lang');if(v&&(v=='fr'||I[v]!=null))return v;
- const b=(navigator.language||'fr').slice(0,2);if(b=='fr'||I[b]!=null)return b;
+let lang='fr';const R=new WeakMap(),SKIP=/^(SCRIPT|STYLE|NOSCRIPT)$/;
+function pick(){const v=ls.get('fa_lang');if(v&&LC[v])return v;
+ const nl=navigator.language||'fr',b=nl.startsWith('zh')?'zh-CN':nl.slice(0,2);if(LC[b])return b;
  let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch{}
  for(const[t,l]of TZ)if(t.test(z))return l;return 'fr'}
 function tr(n){let r=R.get(n);if(!r||n.nodeValue!==r.t){r={o:n.nodeValue,t:n.nodeValue};R.set(n,r)}
- const k=r.o.trim(),v=lang!='fr'&&D[k];r.t=v?r.o.replace(k,v[I[lang]]):r.o;if(n.nodeValue!==r.t)n.nodeValue=r.t}
+ const k=r.o.trim();let v=null;
+ if(lang!='fr'&&k){const d=D[k];
+  if(d&&I[lang]!=null&&d[I[lang]]!=null)v=d[I[lang]];
+  else if(okTxt(k)&&!(n.parentElement&&n.parentElement.closest('[translate="no"],textarea,code,pre,option:not([value])'))){const c=mtLoad(lang);if(c[k]!=null)v=c[k];else mtQueue(k)}}
+ r.t=v?r.o.replace(k,()=>v):r.o;if(n.nodeValue!==r.t)n.nodeValue=r.t}
 function walk(root){if(root.nodeType==3)return root.parentNode&&!SKIP.test(root.parentNode.nodeName)&&tr(root);
  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(!SKIP.test(n.parentNode.nodeName))tr(n)}
 const mo=new MutationObserver(ms=>ms.forEach(m=>m.type=='characterData'?walk(m.target):m.addedNodes.forEach(walk)));
-function setLang(l){lang=l;window.LOC=LC[l];const h=document.documentElement;h.lang=l;h.dir=l=='ar'?'rtl':'ltr';
- ls.set('fa_lang',l);$('langsel').value=l;walk(document.body);
+function setLang(l,manual){lang=l;MQ.clear();window.LOC=LC[l];const h=document.documentElement;h.lang=l;h.dir=RTL.includes(l)?'rtl':'ltr';
+ if(manual)ls.set('fa_lang',l);$('langsel').value=l;walk(document.body);
  try{sim();if(!$('portal').classList.contains('hide'))renderPortal()}catch{}}
 mo.observe(document.body,{childList:true,subtree:true,characterData:true});
-$('langsel').onchange=e=>setLang(e.target.value);
+$('langsel').onchange=e=>setLang(e.target.value,true);
 setLang(pick());
 })();
 </script></body></html>
